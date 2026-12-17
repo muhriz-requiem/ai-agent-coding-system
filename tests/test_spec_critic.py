@@ -678,7 +678,10 @@ def test_critic_is_silent_on_every_completed_task_in_the_workspace():
                 blocked.append(f"{board_path.parents[1].name}/{raw['id']}: "
                                + "; ".join(f.kind for f in report.blocking))
 
-    assert total >= 20, f"only {total} tasks examined; too few to mean anything"
+    if total < 20:
+        pytest.skip(f"only {total} completed workspace tasks present; the operator "
+                    ".agent boards are local-only (gitignored) and not part of the "
+                    "published snapshot")
     assert not blocked, (
         f"the Critic blocks {len(blocked)} of {total} already-completed "
         f"tasks:\n  " + "\n  ".join(blocked))

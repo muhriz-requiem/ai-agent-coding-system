@@ -52,6 +52,9 @@ def test_all_workspace_boards_validate_with_view_fields_and_stay_default() -> No
     boards = sorted(roots.glob("*/.agent/task_board.json")) if roots.is_dir() else []
     if not boards:
         pytest.skip("no workspace boards visible from the test tree")
+    if not (roots / "slatepress" / ".agent" / "task_board.json").exists():
+        pytest.skip("slatepress workspace board is local-only: projects/*/.agent is "
+                    "gitignored, so the V5 canary board is not in the published snapshot")
     seen = 0
     canary_seen = False
     for board_path in boards:

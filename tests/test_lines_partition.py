@@ -33,6 +33,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
 
 import lines
 
@@ -282,6 +283,9 @@ def test_logtriage_really_is_fully_parallel():
     """The specific claim behind the 2x wall-clock estimate."""
     path = (Path(__file__).resolve().parents[1] / "projects" / "logtriage"
             / ".agent" / "task_board.json")
+    if not path.exists():
+        pytest.skip("workspace task board is local-only: projects/*/.agent is gitignored, "
+                    "so it is not part of the published snapshot")
     tasks = json.loads(path.read_text(encoding="utf-8"))["tasks"]
     result = lines.partition(tasks, max_lines=3)
     assert not result.serialised, (
@@ -293,6 +297,9 @@ def test_logtriage_really_is_fully_parallel():
 def test_project_main_serialises_exactly_its_three_shared_files():
     path = (Path(__file__).resolve().parents[1] / "projects" / "project_main"
             / ".agent" / "task_board.json")
+    if not path.exists():
+        pytest.skip("workspace task board is local-only: projects/*/.agent is gitignored, "
+                    "so it is not part of the published snapshot")
     tasks = json.loads(path.read_text(encoding="utf-8"))["tasks"]
     result = lines.partition(tasks, max_lines=3)
     shared = {path for _, _, path in result.serialised}

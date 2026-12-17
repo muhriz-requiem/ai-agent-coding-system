@@ -1,5 +1,7 @@
 ﻿# Multi-Agent Coding System — v3, the research lane
 
+[![tests](https://github.com/muhriz-requiem/ai-agent-coding-system/actions/workflows/ci.yml/badge.svg)](https://github.com/muhriz-requiem/ai-agent-coding-system/actions/workflows/ci.yml)
+
 Continuation of [ai-agent-coding-system](https://github.com/muhriz-requiem/ai-agent-coding-system), which is frozen as published. That tree is the record of a failure: three test projects run under a multi-agent orchestrator, **138 review records, 25 escalations, 13 approvals — all three passed their test suites, none of them worked.** Green tests over dead code, a spec-derived test deleted in the same operation that made it fail, and three modules defining three incompatible `JournalEntry` classes.
 
 This repo is what I built because of that record. Same architecture family — 3-tier orchestrator, tests-first boards, free-provider routing, the redaction/egress layer — plus the four things the diagnosis said were missing:
@@ -34,7 +36,7 @@ Three payoff builds ran on this branch (all machine-built via boards, graded by 
 | `boardscan` | 3/3 chains done; board drained in 81.8s and `--once` self-terminated (no budget exhaustion) | Five `--once` runs, each unblocking the next layer. Two core fixes fell out of it — the authored test path carried end-to-end, and objective-named symbols in scope. After that, **eight independent candidates failed the *same single pin*** — the objective's literal rule ("replace \n and \r with spaces") yields two spaces on `"Line1\r\nLine2"` while the pin demanded one; the diagnosis layer called `spec_ambiguous → narrow_objective` at 1.0 confidence and was right. The models were never the problem; the objective-vs-pin pair was |
 | `qreturns` | Returns-metrics milestone (03f6866): scaffold → machine plan → `--once` slices → diagnostician `fix_env` → gatekeeper contract hardening → 7 passed → portfolio 5/5 drained → export staged, awaiting operator approval | The smallest of the three — its value is that the *whole pipeline* (board, gate, registry, export staging) had become routine enough for a two-task build to traverse all of it |
 
-Baseline at branch start: **pytest 566 passed** in 43.7s. At the notes-lane gate: **663 passed**, ruff clean. At this snapshot (2026-11-14): **730 core tests passing** plus the **678-test project suite**, ruff clean across the full `src/` tree. Each new module (research lane, export gate, portfolio registry, workspace MCP, notes lane, sight lane) carries its own pinned test file, and no existing test was edited — the frozen-tree rule applied to the core suite too.
+Baseline at branch start: **pytest 566 passed** in 43.7s. At the notes-lane gate: **663 passed**, ruff clean. At this snapshot (2026-11-14): **730 core tests** (725 pass and 5 workspace-board tests skip in the public snapshot; see the snapshot note below) plus the **678-test project suite**, ruff clean across the full `src/` tree. Each new module (research lane, export gate, portfolio registry, workspace MCP, notes lane, sight lane) carries its own pinned test file, and no existing test was edited — the frozen-tree rule applied to the core suite too.
 
 ## What I did vs. what the agents did
 
@@ -113,7 +115,7 @@ projects/
 pip install -r requirements.txt
 cp .env.example .env          # DEMO_MODE auto-enables with no API key
 python main.py --once         # bounded foreground pass; self-terminates when the board drains
-python -m pytest tests -q     # core suite -- 730 passing on this snapshot
+python -m pytest tests -q     # core suite -- 725 pass, 5 skip in the public snapshot
 ```
 
 `AGENTS.md` carries the operating rules (and the story of the one PowerShell `Set-Content` accident that corrupted this workspace's `.env` — recovery took four attempts; the lessons about `.env` key-diffing survive in that file on purpose).
@@ -124,7 +126,7 @@ Every phase of this branch (opencode 2.0 harness upgrade, REA registration, harn
 
 For the record: this branch's `providers.VERSION` still reads **2.9.1** — the constant was never bumped during the overhaul, and the real version history is the development ledger, not the constant. The version-single-source test pins exactly the "constant appears in the README" property that once caught versions drifting apart as independent prose.
 
-Also committed as evidence, per the same policy as v1: every project's `.agent/` run state — task boards (including the board-surgery backups), reviewer verdicts in `review_history.log`, rejected divergence candidates, cycle summaries. The boards are read by the core suite itself (`test_lines_partition`, `test_spec_critic` assert properties against the real completed builds rather than fixtures written to pass), so the evidence doubles as the regression data. (As of this snapshot, some October-era candidate artifacts were pruned from the live workspace; the run evidence follows the live tree's truth.)
+Note on the published snapshot: `projects/*/.agent/` is gitignored as machine-local orchestration state, so the full operator run state (task boards, reviewer verdicts, cycle summaries) is **not** in this public repo — only the two fixture boards (`project_alpha`, `project_beta`) are tracked. The workspace-board regression tests (`test_lines_partition`, `test_spec_critic`, `test_views_contract`) therefore skip cleanly in a public clone; they run against the real completed builds in the operator workspace. On this snapshot the core suite is **725 passed, 5 skipped** (the 730-test count includes those 5 workspace-board tests).
 
 `memory/instincts.md` is the harness's append-only session memory — distilled, dated lessons with their sources, read at the start of each session. It is excluded from this publication (it can carry machine-specific findings), but the format is part of the design: when a session ends, what it learned becomes the next session's first input.
 
